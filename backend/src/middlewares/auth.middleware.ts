@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 
 interface JwtPayload {
   userId: string;
+  role: string; // ✅ Added role here
 }
 
 export const authMiddleware = (
@@ -26,7 +27,12 @@ export const authMiddleware = (
       process.env.JWT_SECRET as string
     ) as JwtPayload;
 
-    // attach userId to request
+    // ✅ Attach user object with role so role.middleware works
+    (req as any).user = {
+      _id: decoded.userId,
+      role: decoded.role,
+    };
+    
     (req as any).userId = decoded.userId;
 
     next();
