@@ -1,44 +1,38 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-interface JwtPayload {
-  userId: string;
-  role: string; // ✅ Added role here
+interface AuthRequest extends Request {
+  user?: any;
 }
 
-export const authMiddleware = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  const authHeader = req.headers.authorization;
+// 1. Protect Route (Verify Token)
+export const protect = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  let token;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({
-      message: "Access denied. No token provided",
-    });
+  if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+    try {
+      token = req.headers.authorization.split(" ")[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET as string);
+      req.user = decoded; // Attach user to request
+      next();
+    } catch (error) {
+      res.status(401).json({ message: "Not authorized, token failed" });
+    }
   }
 
-  const token = authHeader.split(" ")[1];
+  if (!token) {
+    res.status(401).json({ message: "Not authorized, no token" });
+  }
+};
 
-  try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET as string
-    ) as JwtPayload;
-
-    // ✅ Attach user object with role so role.middleware works
-    (req as any).user = {
-      _id: decoded.userId,
-      role: decoded.role,
-    };
-    
-    (req as any).userId = decoded.userId;
-
+// 2. Authorize Roles (Check User Type)
+export const authorize = (...roles: string[]) => {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ 
+        message: `User role ${req.user.role} is not authorized to access this route` 
+      });
+    }
     next();
-  } catch (error) {
-    return res.status(401).json({
-      message: "Invalid or expired token",
-    });
-  }
+  };
 };
