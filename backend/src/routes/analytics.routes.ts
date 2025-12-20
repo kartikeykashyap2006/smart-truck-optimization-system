@@ -1,8 +1,16 @@
 import express from "express";
-import { getGlobalMetrics } from "../controllers/analytics.controller";
+import {
+  getImpactMetrics, // ✅ changed
+  exportImpactCSV
+} from "../controllers/analytics.controller";
 import { protect } from "../middlewares/auth.middleware";
 
 const router = express.Router();
-router.get("/impact", protect, getGlobalMetrics);
+
+// GET http://localhost:5050/api/analytics/impact
+router.get("/impact", protect, getImpactMetrics); // ✅ changed
+
+// GET http://localhost:5050/api/analytics/export
+router.get("/export", protect, exportImpactCSV);
 
 export default router;
