@@ -5,34 +5,24 @@ export interface IShipment extends Document {
   origin: string;
   destination: string;
   loadWeight: number;
-  volume: number; // Added per task list
-  typeOfGoods: "PERISHABLE" | "FRAGILE" | "GENERAL" | "ELECTRONICS"; // Added Electronics
-  status: "PENDING" | "OPTIMIZED" | "BOOKED" | "IN_TRANSIT"; // Status flow
-  deadline: Date; // Added per task list
-  price: number;
+  volume: number;
+  typeOfGoods: string;
+  deadline: Date;
+  status: string;
+  distanceKm: number; // MUST BE HERE
 }
 
-const shipmentSchema = new Schema<IShipment>(
-  {
-    senderId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    origin: { type: String, required: true },
-    destination: { type: String, required: true },
-    loadWeight: { type: Number, required: true },
-    volume: { type: Number, default: 0 },
-    typeOfGoods: { 
-      type: String, 
-      enum: ["PERISHABLE", "FRAGILE", "GENERAL", "ELECTRONICS"], 
-      required: true 
-    },
-    status: { 
-      type: String, 
-      enum: ["PENDING", "OPTIMIZED", "BOOKED", "IN_TRANSIT"], 
-      default: "PENDING" 
-    },
-    deadline: { type: Date, default: Date.now },
-    price: { type: Number, required: true },
-  },
-  { timestamps: true }
-);
+const ShipmentSchema = new Schema<IShipment>({
+  senderId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+  origin: { type: String, required: true },
+  destination: { type: String, required: true },
+  loadWeight: { type: Number, required: true },
+  volume: { type: Number, required: true },
+  typeOfGoods: { type: String, required: true },
+  deadline: { type: Date, required: true },
+  status: { type: String, default: "PENDING" },
+  distanceKm: { type: Number, required: true, default: 0 }
+});
 
-export default model<IShipment>("Shipment", shipmentSchema);
+// Named export
+export const Shipment = model<IShipment>("Shipment", ShipmentSchema);

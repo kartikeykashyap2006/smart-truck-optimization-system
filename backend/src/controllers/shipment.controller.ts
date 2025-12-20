@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import Shipment from "../models/Shipments";
+import { Shipment } from "../models/Shipments"; // Add curly braces {} to fix the Named Export error
 
 // 1. CREATE: With Robust ID Check
 export const createShipment = async (req: Request, res: Response) => {
