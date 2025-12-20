@@ -4,7 +4,8 @@ import cors from "cors";
 import authRoutes from "./routes/auth.routes";
 import userRoutes from "./routes/user.routes";
 import shipmentRoutes from "./routes/shipment.routes";
-import calculatorRoutes from "./routes/calculator.routes"; // ✅ NEW IMPORT
+import calculatorRoutes from "./routes/calculator.routes";
+import optimizationRoutes from "./routes/optimization.routes"; // ✅ NEW IMPORT
 
 const app = express();
 
@@ -21,7 +22,8 @@ app.use((req, _res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/shipments", shipmentRoutes);
-app.use("/api/calculator", calculatorRoutes); // ✅ NEW ROUTE
+app.use("/api/calculator", calculatorRoutes);
+app.use("/api/optimize", optimizationRoutes); // ✅ NEW ROUTE
 
 app.get("/", (_req, res) => {
   res.status(200).send("Smart Truck Optimization API is running");
