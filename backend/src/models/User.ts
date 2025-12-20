@@ -4,14 +4,15 @@ export interface IUser {
   name: string;
   email: string;
   password: string;
-  role: "WAREHOUSE" | "DEALER" | "ADMIN";
+  // UPDATED: Matches the role you tried to register with
+  role: "WAREHOUSE_MANAGER" | "DEALER" | "ADMIN"; 
 
-  // Warehouse
+  // Warehouse specific fields
   companyName?: string;
   managerName?: string;
   location?: string;
 
-  // Dealer
+  // Dealer specific fields
   truckTypes?: string[];
   serviceAreas?: string[];
 }
@@ -25,16 +26,17 @@ const userSchema = new Schema<UserDocument>(
     password: { type: String, required: true },
     role: {
       type: String,
-      enum: ["WAREHOUSE", "DEALER", "ADMIN"],
+      // UPDATED: This list now allows "WAREHOUSE_MANAGER"
+      enum: ["WAREHOUSE_MANAGER", "DEALER", "ADMIN"],
       required: true,
     },
 
-    // Warehouse
+    // Warehouse Data
     companyName: String,
     managerName: String,
     location: String,
 
-    // Dealer
+    // Dealer Data
     truckTypes: [String],
     serviceAreas: [String],
   },
