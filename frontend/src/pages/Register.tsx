@@ -2,9 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerApi } from "../services/api";
 
-/* =========================
-   Role types (MATCH BACKEND)
-========================= */
 type Role = "WAREHOUSE_MANAGER" | "DEALER";
 
 export default function Register() {
@@ -15,6 +12,7 @@ export default function Register() {
   const [error, setError] = useState("");
 
   const [form, setForm] = useState({
+    name: "", // ✅ REQUIRED
     email: "",
     password: "",
     companyName: "",
@@ -27,9 +25,6 @@ export default function Register() {
   const update = (key: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  /* =========================
-     SUBMIT
-  ========================= */
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -39,6 +34,7 @@ export default function Register() {
       const payload =
         role === "WAREHOUSE_MANAGER"
           ? {
+              name: form.name,
               role,
               email: form.email,
               password: form.password,
@@ -47,11 +43,12 @@ export default function Register() {
               location: form.location,
             }
           : {
+              name: form.name,
               role,
               email: form.email,
               password: form.password,
-              truckTypes: form.truckTypes,
-              serviceAreas: form.serviceAreas,
+              truckTypes: form.truckTypes.split(",").map((s) => s.trim()),
+              serviceAreas: form.serviceAreas.split(",").map((s) => s.trim()),
             };
 
       await registerApi(payload);
@@ -64,25 +61,13 @@ export default function Register() {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center relative overflow-hidden"
-      style={{
-        backgroundImage: "url('/src/assets/bg-trucks.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "75% center",
-      }}
-    >
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-indigo-950/90" />
 
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl shadow-2xl p-8">
-        <div className="absolute -top-6 -right-6 text-3xl">🚚</div>
-
         <h1 className="text-3xl font-bold text-white text-center">
           Create Account
         </h1>
-        <p className="mt-2 text-sm text-slate-300 text-center">
-          Register as a {role === "WAREHOUSE_MANAGER" ? "Warehouse" : "Dealer"}
-        </p>
 
         {error && (
           <div className="mt-4 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
@@ -91,6 +76,7 @@ export default function Register() {
         )}
 
         <form onSubmit={submit} className="mt-6 space-y-4">
+          {/* ROLE */}
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as Role)}
@@ -100,6 +86,16 @@ export default function Register() {
             <option value="DEALER">Dealer</option>
           </select>
 
+          {/* NAME */}
+          <input
+            placeholder="Full Name"
+            required
+            value={form.name}
+            onChange={(e) => update("name", e.target.value)}
+            className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 text-white border border-slate-700"
+          />
+
+          {/* EMAIL */}
           <input
             type="email"
             placeholder="Email"
@@ -109,6 +105,7 @@ export default function Register() {
             className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 text-white border border-slate-700"
           />
 
+          {/* PASSWORD */}
           <input
             type="password"
             placeholder="Password"
@@ -118,6 +115,7 @@ export default function Register() {
             className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 text-white border border-slate-700"
           />
 
+          {/* WAREHOUSE */}
           {role === "WAREHOUSE_MANAGER" && (
             <>
               <input
@@ -144,17 +142,18 @@ export default function Register() {
             </>
           )}
 
+          {/* DEALER */}
           {role === "DEALER" && (
             <>
               <input
-                placeholder="Truck Types"
+                placeholder="Truck Types (comma separated)"
                 required
                 value={form.truckTypes}
                 onChange={(e) => update("truckTypes", e.target.value)}
                 className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 text-white border border-slate-700"
               />
               <input
-                placeholder="Service Areas"
+                placeholder="Service Areas (comma separated)"
                 required
                 value={form.serviceAreas}
                 onChange={(e) => update("serviceAreas", e.target.value)}
