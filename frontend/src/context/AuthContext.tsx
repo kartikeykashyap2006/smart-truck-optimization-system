@@ -1,44 +1,60 @@
-import React, { createContext, useState, useEffect, ReactNode } from "react";
-import api from "../services/api";
+import { createContext, useContext, useEffect, useState } from "react";
+import { loginApi, getProfileApi } from "../services/auth";
 
-interface AuthContextType {
-  user: any;
-  login: (token: string, userData: any) => void;
-  logout: () => void;
-  loading: boolean;
+/* =========================
+   Types
+========================= */
+export type UserRole = "WAREHOUSE_MANAGER" | "DEALER";
+
+export interface User {
+  id: string;
+  email: string;
+  role: UserRole;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+/* =========================
+   Context Type
+========================= */
+interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+}
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<any>(null);
+/* =========================
+   Context
+========================= */
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/* =========================
+   Provider
+========================= */
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is already logged in when app loads
-    const checkLoggedIn = async () => {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          // Verify token with backend
-          const response = await api.get("/user/me");
-          setUser(response.data.user);
-        } catch (error) {
-          console.error("Token invalid", error);
-          localStorage.removeItem("token");
-        }
-      }
-      setLoading(false);
-    };
+    const token = localStorage.getItem("token");
 
-    checkLoggedIn();
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    getProfileApi()
+      .then(setUser)
+      .catch(() => {
+        localStorage.removeItem("token");
+        setUser(null);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  const login = (token: string, userData: any) => {
-    localStorage.setItem("token", token);
-    setUser(userData);
+  const login = async (email: string, password: string) => {
+    const data = await loginApi(email, password);
+    localStorage.setItem("token", data.token);
+    setUser(data.user);
   };
 
   const logout = () => {
@@ -47,8 +63,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
+};
+
+/* =========================
+   Hook (THIS WAS MISSING)
+========================= */
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+  return ctx;
 };

@@ -1,25 +1,27 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5050/api";
-
-const api = axios.create({
-  baseURL: API_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+const API = axios.create({
+  baseURL: "http://localhost:5000/api",
 });
 
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+export const registerApi = (data: {
+  role: "WAREHOUSE_MANAGER" | "DEALER";
+  email: string;
+  password: string;
+  companyName?: string;
+  managerName?: string;
+  location?: string;
+  truckTypes?: string;
+  serviceAreas?: string;
+}) => {
+  return API.post("/auth/register", data);
+};
 
-export default api;
+export const loginApi = (data: {
+  email: string;
+  password: string;
+}) => {
+  return API.post("/auth/login", data);
+};
+
+export default API;

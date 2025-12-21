@@ -1,83 +1,108 @@
-import React, { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
-import api from "../services/api";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-const Login = () => {
+export default function Login() {
+  const { login, user, loading } = useAuth();
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { login } = useContext(AuthContext)!;
-  const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  /* =========================
+     Redirect after login
+  ========================= */
+  useEffect(() => {
+    if (!loading && user) {
+      if (user.role === "WAREHOUSE_MANAGER") {
+        navigate("/warehouse");
+      } else if (user.role === "DEALER") {
+        navigate("/dealer");
+      }
+    }
+  }, [user, loading, navigate]);
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
     try {
-      const { data } = await api.post("/auth/login", { email, password });
-      login(data.token, data.user);
-
-      if (data.user.role === "ADMIN") navigate("/admin");
-      else if (data.user.role === "WAREHOUSE_MANAGER") navigate("/warehouse");
-      else if (data.user.role === "DRIVER") navigate("/dealer");
-      else navigate("/dealer"); // Fallback
-      
+      await login(email, password);
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.message || "Invalid credentials");
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-96">
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">Welcome Back</h2>
-        
+    <div
+      className="min-h-screen flex items-center justify-center relative overflow-hidden"
+      style={{
+        backgroundImage: "url('/src/assets/bg-trucks.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      {/* Gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-indigo-950/90" />
+
+      {/* Login Card */}
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl shadow-2xl p-8 animate-fadeInZoom">
+        {/* Floating Truck Accent */}
+        <div className="absolute -top-6 -right-6 text-3xl animate-float">
+          🚚
+        </div>
+
+        <h1 className="text-3xl font-bold text-white text-center tracking-tight">
+          Smart Truck Optimization
+        </h1>
+        <p className="mt-2 text-sm text-slate-300 text-center">
+          Login to your dashboard
+        </p>
+
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+          <div className="mt-4 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
-        
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-gray-700 font-medium mb-1">Email</label>
-            <input 
-              type="email" 
-              className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter your email"
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              required 
-            />
-          </div>
 
-          <div>
-            <label className="block text-gray-700 font-medium mb-1">Password</label>
-            <input 
-              type="password" 
-              className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter your password"
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              required 
-            />
-          </div>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <input
+            type="email"
+            placeholder="Email"
+            className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 text-white border border-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-          <button 
-            type="submit" 
-            className="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-700 transition duration-200"
+          <input
+            type="password"
+            placeholder="Password"
+            className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 text-white border border-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
+          <button
+            type="submit"
+            className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 transition font-semibold text-white shadow-lg shadow-indigo-600/30"
           >
             Login
           </button>
         </form>
 
-        <p className="text-center text-gray-600 text-sm mt-4">
-          Don't have an account? <span className="text-blue-500 cursor-pointer hover:underline">Register here</span>
+        <p className="mt-6 text-sm text-center text-slate-300">
+          New here?{" "}
+          <Link
+            to="/register"
+            className="text-indigo-400 hover:text-indigo-300 font-medium"
+          >
+            Create an account
+          </Link>
         </p>
       </div>
     </div>
   );
-};
-
-export default Login;
+}
