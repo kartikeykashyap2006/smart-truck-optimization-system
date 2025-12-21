@@ -1,11 +1,29 @@
-import { Router } from "express";
-import { createShipment, getMyShipments } from "../controllers/shipment.controller";
-import { protect, authorize } from "../middlewares/auth.middleware";
+import express from "express";
+import { protect } from "../middlewares/auth.middleware";
+import {
+  createShipment,
+  getMyShipments,
+  updateShipment,
+  updateShipmentStatus,
+  deleteShipment,
+  getDashboardMetrics,
+} from "../controllers/shipment.controller";
 
-const router = Router();
+const router = express.Router();
 
-// Endpoint: http://localhost:5050/api/shipments
-router.post("/", protect, authorize("WAREHOUSE_MANAGER"), createShipment);
-router.get("/", protect, authorize("WAREHOUSE_MANAGER"), getMyShipments);
+/* ===========================
+   AUTH REQUIRED
+=========================== */
+router.use(protect);
+
+/* ===========================
+   SHIPMENT ROUTES
+=========================== */
+router.post("/", createShipment);
+router.get("/my", getMyShipments);
+router.get("/metrics", getDashboardMetrics);
+router.put("/:id", updateShipment);
+router.patch("/:id/status", updateShipmentStatus);
+router.delete("/:id", deleteShipment);
 
 export default router;

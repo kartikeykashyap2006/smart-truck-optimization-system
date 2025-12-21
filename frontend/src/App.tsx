@@ -1,40 +1,11 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
-import LogoutButton from "./components/LogoutButton";
 
-/* =========================
-   DASHBOARDS
-========================= */
-
-const WarehouseDashboard = () => {
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 text-white">
-      <h1 className="text-3xl font-bold">Warehouse Dashboard</h1>
-      <p className="text-slate-300">
-        Manage shipments, optimization, and analytics
-      </p>
-      <LogoutButton />
-    </div>
-  );
-};
-
-const DealerDashboard = () => {
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 text-white">
-      <h1 className="text-3xl font-bold">Dealer Dashboard</h1>
-      <p className="text-slate-300">
-        Book trucks and track deliveries
-      </p>
-      <LogoutButton />
-    </div>
-  );
-};
-
-/* =========================
-   APP ROUTES
-========================= */
+import WarehouseDashboard from "./pages/WarehouseDashboard";
+import AddShipment from "./pages/AddShipment";
 
 export default function App() {
   return (
@@ -46,7 +17,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* Protected: Warehouse */}
+      {/* Warehouse */}
       <Route
         path="/warehouse"
         element={
@@ -56,12 +27,11 @@ export default function App() {
         }
       />
 
-      {/* Protected: Dealer */}
       <Route
-        path="/dealer"
+        path="/warehouse/new"
         element={
-          <ProtectedRoute allowedRoles={["DEALER"]}>
-            <DealerDashboard />
+          <ProtectedRoute allowedRoles={["WAREHOUSE_MANAGER"]}>
+            <AddShipment />
           </ProtectedRoute>
         }
       />

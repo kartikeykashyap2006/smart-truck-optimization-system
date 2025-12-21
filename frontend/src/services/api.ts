@@ -5,10 +5,28 @@ const API = axios.create({
 });
 
 /* ===========================
+   ATTACH JWT TOKEN
+=========================== */
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+/* ===========================
    REGISTER
 =========================== */
 export const registerApi = (data: {
-  name: string; // ✅ REQUIRED (THIS WAS MISSING)
+  name: string;
   role: "WAREHOUSE_MANAGER" | "DEALER";
   email: string;
   password: string;
