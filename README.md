@@ -30,7 +30,7 @@ The Smart Truck Optimization System provides a structured platform for managing 
 
 ## 📂 Project Structure
 
-text
+```text
 smart-truck-optimization-system/
 ├── frontend/
 │   ├── public/
@@ -58,7 +58,7 @@ smart-truck-optimization-system/
 │   └── .gitignore
 │
 └── README.md
-
+```
 
 ##  Installation & Setup
 
