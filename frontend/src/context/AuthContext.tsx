@@ -1,9 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { loginApi, getProfileApi } from "../services/auth";
+import { loginApi } from "../services/api";
 
-/* =========================
-   Types
-========================= */
 export type UserRole = "WAREHOUSE_MANAGER" | "DEALER";
 
 export interface User {
@@ -12,9 +9,6 @@ export interface User {
   role: UserRole;
 }
 
-/* =========================
-   Context Type
-========================= */
 interface AuthContextType {
   user: User | null;
   loading: boolean;
@@ -22,43 +16,33 @@ interface AuthContextType {
   logout: () => void;
 }
 
-/* =========================
-   Context
-========================= */
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-/* =========================
-   Provider
-========================= */
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
 
-    if (!token) {
-      setLoading(false);
-      return;
+    if (token && storedUser) {
+      setUser(JSON.parse(storedUser));
     }
 
-    getProfileApi()
-      .then(setUser)
-      .catch(() => {
-        localStorage.removeItem("token");
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+    setLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {
-    const data = await loginApi(email, password);
-    localStorage.setItem("token", data.token);
-    setUser(data.user);
+    const res = await loginApi({ email, password });
+    localStorage.setItem("token", res.data.token);
+    localStorage.setItem("user", JSON.stringify(res.data.user));
+    setUser(res.data.user);
   };
 
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setUser(null);
   };
 
@@ -69,9 +53,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-/* =========================
-   Hook (THIS WAS MISSING)
-========================= */
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) {

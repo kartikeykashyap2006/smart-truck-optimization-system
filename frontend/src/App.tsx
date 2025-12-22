@@ -10,9 +10,6 @@ import AddShipment from "./pages/AddShipment";
 export default function App() {
   return (
     <Routes>
-      {/* Default */}
-      <Route path="/" element={<Navigate to="/login" />} />
-
       {/* Public */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -36,8 +33,11 @@ export default function App() {
         }
       />
 
+      {/* Default */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+
       {/* Catch-all */}
-      <Route path="*" element={<Navigate to="/login" />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }
