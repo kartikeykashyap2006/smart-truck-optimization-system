@@ -18,7 +18,7 @@ export default function Login() {
       if (user.role === "WAREHOUSE_MANAGER") {
         navigate("/warehouse");
       } else if (user.role === "DEALER") {
-        navigate("/dealer");
+        navigate("/login");
       }
     }
   }, [user, loading, navigate]);
