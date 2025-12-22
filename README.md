@@ -70,12 +70,12 @@ cd smart-truck-optimization-system
 
 ## Environment Variables (Backend)
 
-Create a .env file inside the backend/ directory.
+* Create a .env file inside the backend/ directory.
 PORT=5050
 JWT_SECRET=your_jwt_secret
 JWT_EXPIRES_IN=7d
 MONGO_URI=your_mongodb_connection_string
-Do not commit .env files to GitHub.
+* Do not commit .env files to GitHub.
 
 ## Running the Backend
 
@@ -95,27 +95,27 @@ npm run dev
 
 ## Features
 
-Full-stack TypeScript application
-Modular frontend and backend architecture
-JWT-based authentication
-MongoDB database integration
-Scalable and maintainable codebase
-Easy local development setup
+* Full-stack TypeScript application
+* Modular frontend and backend architecture
+* JWT-based authentication
+* MongoDB database integration
+* Scalable and maintainable codebase
+* Easy local development setup
 
 ## Security Notes
 
-Sensitive data is handled using environment variables
-.env files are excluded using .gitignore
-JWT is used for authentication and authorization
-Database credentials are never committed
+* Sensitive data is handled using environment variables
+* .env files are excluded using .gitignore
+* JWT is used for authentication and authorization
+* Database credentials are never committed
 
 ## Acknowledgements
 
-Node.js
-Express
-React
-Vite
-MongoDB
-TypeScript
+* Node.js
+* Express
+* React
+* Vite
+* MongoDB
+* TypeScript
 
 
