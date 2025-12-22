@@ -31,41 +31,37 @@ The Smart Truck Optimization System provides a structured platform for managing 
 ## Project Structure
 smart-truck-optimization-system/
 ├── frontend/
-
-│ ├── public/
-
-│ │ └── vite.svg
-
-│ ├── src/
-│ │ ├── App.tsx
-│ │ ├── main.tsx
-│ │ ├── App.css
-│ │ └── index.css
-│ ├── index.html
-│ ├── package.json
-│ ├── tsconfig.json
-│ ├── tsconfig.app.json
-│ ├── tsconfig.node.json
-│ ├── vite.config.ts
-│ └── eslint.config.js
+│   ├── public/
+│   │   └── vite.svg
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   ├── App.css
+│   │   └── index.css
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── tsconfig.app.json
+│   ├── tsconfig.node.json
+│   ├── vite.config.ts
+│   └── eslint.config.js
 │
 ├── backend/
-│ ├── src/
-│ │ ├── app.ts
-│ │ └── server.ts
-│ ├── package.json
-│ ├── tsconfig.json
-│ ├── .env.example
-│ └── .gitignore
+│   ├── src/
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── .env.example
+│   └── .gitignore
 │
 └── README.md
 
-
 ---
 
-## ⚙️ Installation & Setup
+##  Installation & Setup
 
-### 1️⃣ Clone the Repository
+###  Clone the Repository
 
 bash
 git clone https://github.com/kartikeykashyap2006/smart-truck-optimization-system.git
