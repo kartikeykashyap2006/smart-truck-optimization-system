@@ -31,8 +31,11 @@ The Smart Truck Optimization System provides a structured platform for managing 
 ## Project Structure
 smart-truck-optimization-system/
 ├── frontend/
+
 │ ├── public/
+
 │ │ └── vite.svg
+
 │ ├── src/
 │ │ ├── App.tsx
 │ │ ├── main.tsx
