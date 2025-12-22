@@ -64,35 +64,37 @@ smart-truck-optimization-system/
 
 ###  Clone the Repository
 
-bash
+```bash
 git clone https://github.com/kartikeykashyap2006/smart-truck-optimization-system.git
 cd smart-truck-optimization-system
-
+```
 ## Environment Variables (Backend)
 
 * Create a .env file inside the backend/ directory.
+```
 PORT=5050
 JWT_SECRET=your_jwt_secret
 JWT_EXPIRES_IN=7d
 MONGO_URI=your_mongodb_connection_string
+```
 * Do not commit .env files to GitHub.
 
 ## Running the Backend
-
+```
 cd backend
 npm install
 npm run dev
-
+```
 ### Backend runs on:
-
+```
 http://localhost:5050
-
+```
 ## Running the Frontend
-
+```
 cd frontend
 npm install
 npm run dev
-
+```
 ## Features
 
 * Full-stack TypeScript application
